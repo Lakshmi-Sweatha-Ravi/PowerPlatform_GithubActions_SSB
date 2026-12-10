@@ -11,6 +11,13 @@ jobs:
     runs-on: self-hosted   # alternate runner OS is: ubuntu-latest
 
     steps:
+    - name: Install NuGet
+       shell: powershell
+       run: |
+         $nugetDir = "$env:RUNNER_TEMP\nuget"
+         New-Item -ItemType Directory -Force -Path $nugetDir
+         Invoke-WebRequest -Uri "https://dist.nuget.org/win-x86-commandline/latest/nuget.exe" -OutFile "$nugetDir\nuget.exe"
+         "$nugetDir" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
     - name: Install Power Platform Tools
       uses: microsoft/powerplatform-actions/actions-install@v1
 
