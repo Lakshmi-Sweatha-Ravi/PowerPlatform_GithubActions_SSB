@@ -12,7 +12,7 @@ jobs:
 
     steps:
     - name: Install NuGet
-       shell: pwsh
+       shell: powershell
        run: |
          $nugetDir = "$env:RUNNER_TEMP\nuget"
          New-Item -ItemType Directory -Force -Path $nugetDir
