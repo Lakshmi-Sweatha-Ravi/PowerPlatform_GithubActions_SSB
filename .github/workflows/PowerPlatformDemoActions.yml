@@ -52,53 +52,26 @@ jobs:
 
           Write-Host "NuGet installed successfully."
 
-      # Step 3: Verify NuGet
-      - name: Verify NuGet
-        shell: powershell
-        run: |
-          $nuget = Get-Command nuget.exe -ErrorAction SilentlyContinue
-
-          if (-not $nuget) {
-            throw "NuGet is not available in PATH."
-          }
-
-          Write-Host "NuGet found at: $($nuget.Source)"
-
-      # Step 4: Install Power Platform Tools
+      # Step 3: Install Power Platform Tools
       - name: Install Power Platform Tools
         uses: microsoft/powerplatform-actions/actions-install@v1
 
-      # Step 5: Check PAC CLI (Diagnostic only)
-      - name: Check PAC CLI
-        shell: powershell
-        continue-on-error: true
-        run: |
-          Write-Host "Checking PAC CLI availability..."
+      # Step 4: Verify connection to Power Platform
+      - name: Who Am I - Verify Connection
+        uses: microsoft/powerplatform-actions/who-am-i@v1
+        with:
+          environment-url: 'https://myenv.crm.dynamics.com'
+          user-name: 'me@myenv.onmicrosoft.com'
+          password-secret: ${{ secrets.PASSWORD }}
 
-          $pac = Get-Command pac -ErrorAction SilentlyContinue
-
-          if ($pac) {
-            Write-Host "PAC CLI found at: $($pac.Source)"
-
-            pac
-
-            if ($LASTEXITCODE -ne 0) {
-              Write-Host "PAC CLI returned a non-zero exit code."
-            }
-          }
-          else {
-            Write-Host "PAC CLI is not exposed through PATH."
-            Write-Host "Continuing to Power Platform actions."
-          }
-
-      # Step 6: Create output directories
+      # Step 5: Create output directories
       - name: Create Output Directory
         shell: powershell
         run: |
           New-Item -ItemType Directory -Force -Path "out" | Out-Null
           New-Item -ItemType Directory -Force -Path "src/solutions/solution1" | Out-Null
 
-      # Step 7: Export solution from Power Platform
+      # Step 6: Export solution
       - name: Export Solution
         uses: microsoft/powerplatform-actions/export-solution@v1
         with:
@@ -110,7 +83,7 @@ jobs:
           working-directory: 'out'
           overwrite: true
 
-      # Step 8: Unpack solution
+      # Step 7: Unpack solution
       - name: Unpack Solution
         uses: microsoft/powerplatform-actions/unpack-solution@v1
         with:
@@ -119,7 +92,7 @@ jobs:
           solution-type: 'Unmanaged'
           overwrite-files: true
 
-      # Step 9: Publish solution customizations
+      # Step 8: Publish solution customizations
       - name: Publish Solution
         uses: microsoft/powerplatform-actions/publish-solution@v1
         with:
@@ -127,7 +100,7 @@ jobs:
           user-name: 'me@myenv.onmicrosoft.com'
           password-secret: ${{ secrets.PASSWORD }}
 
-      # Step 10: Push solution changes to source control
+      # Step 9: Push solution changes to source control
       - name: Prepare Solution for Source Control
         uses: microsoft/powerplatform-actions/branch-solution@v1
         with:
