@@ -18,21 +18,68 @@ jobs:
 
       # Step 1: Checkout repository
       - name: Checkout Repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           fetch-depth: 0
 
-      # Step 2: Install Power Platform CLI
+      # Step 2: Install NuGet (Required by Power Platform CLI)
+      - name: Install NuGet
+        shell: powershell
+        run: |
+          $toolsPath = Join-Path $env:RUNNER_TEMP "tools"
+
+          New-Item -ItemType Directory -Force -Path $toolsPath | Out-Null
+
+          $nugetPath = Join-Path $toolsPath "nuget.exe"
+
+          Write-Host "Downloading NuGet..."
+
+          Invoke-WebRequest `
+            -Uri "https://dist.nuget.org/win-x86-commandline/latest/nuget.exe" `
+            -OutFile $nugetPath
+
+          if (-not (Test-Path $nugetPath)) {
+            throw "NuGet installation failed."
+          }
+
+          # Add NuGet to PATH for subsequent workflow steps
+          Add-Content -Path $env:GITHUB_PATH -Value $toolsPath
+
+          # Verify NuGet
+          & $nugetPath help
+
+          if ($LASTEXITCODE -ne 0) {
+            throw "NuGet execution failed."
+          }
+
+          Write-Host "NuGet installed successfully."
+
+      # Step 3: Verify NuGet availability
+      - name: Verify NuGet
+        shell: powershell
+        run: |
+          $nuget = Get-Command nuget.exe -ErrorAction SilentlyContinue
+
+          if (-not $nuget) {
+            throw "NuGet is not available in PATH."
+          }
+
+          Write-Host "NuGet found at: $($nuget.Source)"
+
+      # Step 4: Install Power Platform CLI
       - name: Install Power Platform Tools
         uses: microsoft/powerplatform-actions/actions-install@v1
 
-      # Step 3: Verify PAC CLI installation
+      # Step 5: Verify PAC CLI installation
       - name: Verify PAC CLI
         shell: powershell
         run: |
           Write-Host "Searching for PAC CLI..."
 
-          $pac = Get-ChildItem "$env:RUNNER_TEMP" -Recurse -Filter pac.exe -ErrorAction SilentlyContinue |
+          $pac = Get-ChildItem "$env:RUNNER_TEMP" `
+            -Recurse `
+            -Filter pac.exe `
+            -ErrorAction SilentlyContinue |
             Select-Object -First 1
 
           if (-not $pac) {
@@ -47,14 +94,14 @@ jobs:
             throw "PAC CLI execution failed."
           }
 
-      # Step 4: Create output directory
+      # Step 6: Create output directories
       - name: Create Output Directory
         shell: powershell
         run: |
-          New-Item -ItemType Directory -Force -Path "out"
-          New-Item -ItemType Directory -Force -Path "src/solutions/solution1"
+          New-Item -ItemType Directory -Force -Path "out" | Out-Null
+          New-Item -ItemType Directory -Force -Path "src/solutions/solution1" | Out-Null
 
-      # Step 5: Export solution from Power Platform
+      # Step 7: Export solution from Power Platform
       - name: Export Solution
         uses: microsoft/powerplatform-actions/export-solution@v1
         with:
@@ -66,7 +113,7 @@ jobs:
           working-directory: 'out'
           overwrite: true
 
-      # Step 6: Unpack solution
+      # Step 8: Unpack solution
       - name: Unpack Solution
         uses: microsoft/powerplatform-actions/unpack-solution@v1
         with:
@@ -75,7 +122,7 @@ jobs:
           solution-type: 'Unmanaged'
           overwrite-files: true
 
-      # Step 7: Publish solution customizations
+      # Step 9: Publish solution customizations
       - name: Publish Solution
         uses: microsoft/powerplatform-actions/publish-solution@v1
         with:
@@ -83,7 +130,7 @@ jobs:
           user-name: 'me@myenv.onmicrosoft.com'
           password-secret: ${{ secrets.PASSWORD }}
 
-      # Step 8: Push solution changes to source control
+      # Step 10: Push solution changes to source control
       - name: Prepare Solution for Source Control
         uses: microsoft/powerplatform-actions/branch-solution@v1
         with:
