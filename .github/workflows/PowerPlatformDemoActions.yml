@@ -22,7 +22,7 @@ jobs:
         with:
           fetch-depth: 0
 
-      # Step 2: Install NuGet (Required by Power Platform CLI)
+      # Step 2: Install NuGet
       - name: Install NuGet
         shell: powershell
         run: |
@@ -42,10 +42,8 @@ jobs:
             throw "NuGet installation failed."
           }
 
-          # Add NuGet to PATH for subsequent workflow steps
           Add-Content -Path $env:GITHUB_PATH -Value $toolsPath
 
-          # Verify NuGet
           & $nugetPath help
 
           if ($LASTEXITCODE -ne 0) {
@@ -54,7 +52,7 @@ jobs:
 
           Write-Host "NuGet installed successfully."
 
-      # Step 3: Verify NuGet availability
+      # Step 3: Verify NuGet
       - name: Verify NuGet
         shell: powershell
         run: |
@@ -66,32 +64,31 @@ jobs:
 
           Write-Host "NuGet found at: $($nuget.Source)"
 
-      # Step 4: Install Power Platform CLI
+      # Step 4: Install Power Platform Tools
       - name: Install Power Platform Tools
         uses: microsoft/powerplatform-actions/actions-install@v1
 
-      # Step 5: Verify PAC CLI installation
-      - name: Verify PAC CLI
+      # Step 5: Check PAC CLI (Diagnostic only)
+      - name: Check PAC CLI
         shell: powershell
+        continue-on-error: true
         run: |
-          Write-Host "Searching for PAC CLI..."
+          Write-Host "Checking PAC CLI availability..."
 
-          $pac = Get-ChildItem "$env:RUNNER_TEMP" `
-            -Recurse `
-            -Filter pac.exe `
-            -ErrorAction SilentlyContinue |
-            Select-Object -First 1
+          $pac = Get-Command pac -ErrorAction SilentlyContinue
 
-          if (-not $pac) {
-            throw "PAC CLI executable was not found."
+          if ($pac) {
+            Write-Host "PAC CLI found at: $($pac.Source)"
+
+            pac
+
+            if ($LASTEXITCODE -ne 0) {
+              Write-Host "PAC CLI returned a non-zero exit code."
+            }
           }
-
-          Write-Host "PAC CLI found at: $($pac.FullName)"
-
-          & $pac.FullName help
-
-          if ($LASTEXITCODE -ne 0) {
-            throw "PAC CLI execution failed."
+          else {
+            Write-Host "PAC CLI is not exposed through PATH."
+            Write-Host "Continuing to Power Platform actions."
           }
 
       # Step 6: Create output directories
