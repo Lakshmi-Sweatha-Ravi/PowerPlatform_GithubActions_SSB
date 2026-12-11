@@ -61,7 +61,7 @@ jobs:
         uses: microsoft/powerplatform-actions/who-am-i@v1
         with:
           environment-url: 'https://myenv.crm.dynamics.com'
-          user-name: 'me@myenv.onmicrosoft.com'
+          user-name: 'lakshmi.ravi@tcsteg.onmicrosoft.com'
           password-secret: ${{ secrets.PASSWORD }}
 
       # Step 5: Create output directories
