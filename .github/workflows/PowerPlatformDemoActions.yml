@@ -78,8 +78,8 @@ jobs:
           environment-url: 'https://orgb2a803db.crm8.dynamics.com'
           user-name: 'lakshmi.ravi@TCSTEG.onmicrosoft.com'
           password-secret: ${{ secrets.PASSWORD }}
-          solution-name: 'aSolution'
-          solution-output-file: 'aSolution.zip'
+          solution-name: 'GitHubActionsDemo'
+          solution-output-file: 'GitHubActionsDemo.zip'
           working-directory: 'out'
           overwrite: true
 
@@ -87,7 +87,7 @@ jobs:
       - name: Unpack Solution
         uses: microsoft/powerplatform-actions/unpack-solution@v1
         with:
-          solution-file: 'out/aSolution.zip'
+          solution-file: 'out/GitHubActionsDemo.zip'
           solution-folder: 'out/solutions/solution-one'
           solution-type: 'Unmanaged'
           overwrite-files: true
