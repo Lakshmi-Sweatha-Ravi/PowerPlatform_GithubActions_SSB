@@ -76,7 +76,7 @@ jobs:
         uses: microsoft/powerplatform-actions/export-solution@v1
         with:
           environment-url: 'https://myenv.crm.dynamics.com'
-          user-name: 'me@myenv.onmicrosoft.com'
+          user-name: 'lakshmi.ravi@tcsteg.onmicrosoft.com'
           password-secret: ${{ secrets.PASSWORD }}
           solution-name: 'aSolution'
           solution-output-file: 'aSolution.zip'
@@ -97,7 +97,7 @@ jobs:
         uses: microsoft/powerplatform-actions/publish-solution@v1
         with:
           environment-url: 'https://myenv.crm.dynamics.com'
-          user-name: 'me@myenv.onmicrosoft.com'
+          user-name: 'lakshmi.ravi@tcsteg.onmicrosoft.com'
           password-secret: ${{ secrets.PASSWORD }}
 
       # Step 9: Push solution changes to source control
