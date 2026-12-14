@@ -60,7 +60,7 @@ jobs:
       - name: Who Am I - Verify Connection
         uses: microsoft/powerplatform-actions/who-am-i@v1
         with:
-          environment-url: 'https://myenv.crm.dynamics.com'
+          environment-url: 'https://orgb2a803db.crm8.dynamics.com'
           user-name: 'lakshmi.ravi@TCSTEG.onmicrosoft.com'
           password-secret: ${{ secrets.PASSWORD }}
 
