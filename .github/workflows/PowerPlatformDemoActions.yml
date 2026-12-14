@@ -75,7 +75,7 @@ jobs:
       - name: Export Solution
         uses: microsoft/powerplatform-actions/export-solution@v1
         with:
-          environment-url: 'https://myenv.crm.dynamics.com'
+          environment-url: 'https://orgb2a803db.crm8.dynamics.com'
           user-name: 'lakshmi.ravi@TCSTEG.onmicrosoft.com'
           password-secret: ${{ secrets.PASSWORD }}
           solution-name: 'aSolution'
@@ -96,7 +96,7 @@ jobs:
       - name: Publish Solution
         uses: microsoft/powerplatform-actions/publish-solution@v1
         with:
-          environment-url: 'https://myenv.crm.dynamics.com'
+          environment-url: 'https://orgb2a803db.crm8.dynamics.com'
           user-name: 'lakshmi.ravi@TCSTEG.onmicrosoft.com'
           password-secret: ${{ secrets.PASSWORD }}
 
