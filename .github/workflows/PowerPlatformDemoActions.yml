@@ -1,7 +1,7 @@
 
 name: Power Platform Demo
 
-on: 
+on:
   push:
     branches:
       - main
@@ -61,7 +61,7 @@ jobs:
         uses: microsoft/powerplatform-actions/who-am-i@v1
         with:
           environment-url: 'https://myenv.crm.dynamics.com'
-          user-name: 'lakshmi.ravi@tcsteg.onmicrosoft.com'
+          user-name: 'lakshmi.ravi@TCSTEG.onmicrosoft.com'
           password-secret: ${{ secrets.PASSWORD }}
 
       # Step 5: Create output directories
@@ -76,7 +76,7 @@ jobs:
         uses: microsoft/powerplatform-actions/export-solution@v1
         with:
           environment-url: 'https://myenv.crm.dynamics.com'
-          user-name: 'lakshmi.ravi@tcsteg.onmicrosoft.com'
+          user-name: 'lakshmi.ravi@TCSTEG.onmicrosoft.com'
           password-secret: ${{ secrets.PASSWORD }}
           solution-name: 'aSolution'
           solution-output-file: 'aSolution.zip'
@@ -97,7 +97,7 @@ jobs:
         uses: microsoft/powerplatform-actions/publish-solution@v1
         with:
           environment-url: 'https://myenv.crm.dynamics.com'
-          user-name: 'lakshmi.ravi@tcsteg.onmicrosoft.com'
+          user-name: 'lakshmi.ravi@TCSTEG.onmicrosoft.com'
           password-secret: ${{ secrets.PASSWORD }}
 
       # Step 9: Push solution changes to source control
