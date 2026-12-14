@@ -1,7 +1,7 @@
 
 name: Power Platform Demo
 
-on:
+on: 
   push:
     branches:
       - main
