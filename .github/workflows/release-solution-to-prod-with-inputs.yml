@@ -1,0 +1,119 @@
+
+name: deploy-solution-to-prod
+
+on:
+  workflow_dispatch:
+    inputs:
+      target_environment:
+        description: 'Select target environment'
+        required: true
+        type: choice
+        options:
+          - test
+          - production
+        default: test
+
+permissions:
+  contents: read
+
+jobs:
+
+  deploy-managed-solution:
+    name: Build and Deploy Managed Solution
+    runs-on: windows-latest
+
+    environment:
+      name: ${{ inputs.target_environment }}
+
+    steps:
+
+      # Step 1: Checkout GitHub repository
+      - name: Checkout repository
+        uses: actions/checkout@v5
+        with:
+          lfs: true
+
+      # Step 2: Install Power Platform tools
+      - name: Install Power Platform Tools
+        uses: microsoft/powerplatform-actions/actions-install@v1
+
+      # Step 3: Validate unpacked solution folder
+      - name: Validate solution folder
+        shell: pwsh
+        env:
+          SOURCE_FOLDER: ${{ vars.PP_SOLUTION_SOURCE_FOLDER }}
+        run: |
+          if ([string]::IsNullOrWhiteSpace($env:SOURCE_FOLDER)) {
+            throw "PP_SOLUTION_SOURCE_FOLDER variable is missing."
+          }
+
+          $solutionXml = Join-Path $env:SOURCE_FOLDER "solution.xml"
+
+          if (!(Test-Path $solutionXml)) {
+            throw "solution.xml not found in $env:SOURCE_FOLDER"
+          }
+
+          Write-Host "Solution source folder validated."
+
+      # Step 4: Create output directory
+      - name: Create output folder
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path "out/solutions/Managed" | Out-Null
+
+      # Step 5: Pack solution as Managed
+      - name: Pack solution as Managed
+        uses: microsoft/powerplatform-actions/pack-solution@v1
+        with:
+          solution-folder: ${{ vars.PP_SOLUTION_SOURCE_FOLDER }}
+          solution-file: out/solutions/Managed/${{ vars.PP_SOLUTION_UNIQUE_NAME }}.zip
+          solution-type: Managed
+
+      # Step 6: Upload managed solution artifact
+      - name: Upload managed solution artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: managedSolutions
+          path: out/solutions/Managed/${{ vars.PP_SOLUTION_UNIQUE_NAME }}.zip
+          if-no-files-found: error
+          retention-days: 30
+
+      # Step 7: Download managed solution artifact
+      - name: Download managed solution artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: managedSolutions
+          path: out/release
+
+      # Step 8: Verify artifact
+      - name: Verify managed solution ZIP
+        shell: pwsh
+        run: |
+          $zip = "out/release/${{ vars.PP_SOLUTION_UNIQUE_NAME }}.zip"
+
+          if (!(Test-Path $zip)) {
+            throw "Managed solution ZIP was not found."
+          }
+
+          Write-Host "Managed solution artifact is ready."
+
+      # Step 9: Import managed solution into selected environment
+      - name: Import managed solution
+        uses: microsoft/powerplatform-actions/import-solution@v1
+        with:
+          environment-url: ${{ vars.PP_ENVIRONMENT_URL }}
+          app-id: ${{ secrets.PP_CLIENT_ID }}
+          client-secret: ${{ secrets.PP_CLIENT_SECRET }}
+          tenant-id: ${{ secrets.PP_TENANT_ID }}
+          solution-file: out/release/${{ vars.PP_SOLUTION_UNIQUE_NAME }}.zip
+          force-overwrite: true
+          publish-changes: true
+          run-asynchronously: true
+          max-async-wait-time: 60
+
+      # Step 10: Deployment completion
+      - name: Deployment completed
+        shell: pwsh
+        run: |
+          Write-Host "Managed solution deployment completed successfully."
+          Write-Host "Target environment: ${{ inputs.target_environment }}"
